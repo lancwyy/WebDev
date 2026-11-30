@@ -1,0 +1,5 @@
+{
+  "name": "ex2-cjs-to-esm",
+  "version": "1.0.0",
+  "type": "module"
+}

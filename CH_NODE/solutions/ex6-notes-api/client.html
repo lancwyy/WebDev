@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>留言板</title>
+</head>
+<body>
+  <h1>留言板</h1>
+  <input id="text" placeholder="留言內容"> <button id="send">送出</button>
+  <ul id="list"></ul>
+
+  <script>
+    const API = 'http://localhost:3000/api/notes';
+
+    async function load() {
+      const notes = await (await fetch(API)).json();
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      for (const n of notes) {
+        const li = document.createElement('li');
+        li.textContent = `${n.text}（${new Date(n.createdAt).toLocaleString()}）`; // textContent 防 XSS
+        list.append(li);
+      }
+    }
+
+    document.getElementById('send').addEventListener('click', async () => {
+      const input = document.getElementById('text');
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, // 這行會觸發預檢
+        body: JSON.stringify({ text: input.value }),
+      });
+      if (!res.ok) return alert((await res.json()).error);
+      input.value = '';
+      load();
+    });
+
+    load();
+  </script>
+</body>
+</html>
